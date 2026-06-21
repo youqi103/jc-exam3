@@ -1,0 +1,64 @@
+#!/bin/bash
+# 学号202314060103 最后一位3，3%5=3 → 水果mango
+FRUIT="mango"
+# 数组存放本次新建的文件，用于最后清理
+NEW_FILES=()
+
+# 清理函数：删除本次脚本新建的MP3文件
+cleanup(){
+    for file in "${NEW_FILES[@]}";do
+        if [ -f "$file" ];then
+            rm -f "$file"
+        fi
+    done
+    echo -e "\n脚本结束，已清理本次生成文件，按任意键退出"
+    read -r
+    exit 0
+}
+
+# 捕获所有退出信号：正常结束、ctrl+c强制终止都会执行清理
+trap cleanup EXIT SIGINT SIGTERM
+
+# ==========参数校验开始==========
+# 判断参数数量，必须只能传1个
+if [ $# -ne 1 ];then
+    echo "错误提示：脚本必须携带且仅携带1个正整数参数！"
+    echo "按任意键退出程序"
+    read -r
+    exit 1
+fi
+
+# 判断参数是否为纯正整数（不能是0、负数、字母）
+if ! [[ $1 =~ ^[1-9][0-9]*$ ]];then
+    echo "错误提示：参数必须是大于0的正整数！"
+    echo "按任意键退出程序"
+    read -r
+    exit 1
+fi
+n="$1"
+# ==========参数校验结束==========
+
+# 输出提示文字
+echo "jiangchao will create $n files"
+
+# 切换到jcgit目录（你当前就在这个目录，做兼容判断）
+cd ./ || exit
+
+# 循环创建 n 个水果MP3文件，存在则跳过不重复创建
+for ((i=1;i<=n;i++));do
+    filename="${FRUIT}-${i}.MP3"
+    if [ ! -f "$filename" ];then
+        touch "$filename"
+        NEW_FILES+=("$filename")
+    fi
+done
+
+# 获取当前时间T2
+T2=$(date "+%Y-%m-%d %H:%M")
+
+# 结束输出信息
+echo "jiangchao fin"
+echo "本次新创建文件列表：${NEW_FILES[*]}"
+echo "当前时间T2：$T2"
+echo "按任意键退出程序"
+read -r
